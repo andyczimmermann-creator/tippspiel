@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tippspiel</title>
+<meta name="description" content="Tippspiel für die 2. Bundesliga – Papa gegen Sohn">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tippspiel">
+<meta name="theme-color" content="#8e1b2c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, sportlich, Familien-Wochenende – kein Büro.
+   IDEA: die Anzeigetafel im Stadion: dunkelrotes Feld, helle Ziffern.
+   PICTURE: die Spielpaarungen selbst mit großen Tipp-Ziffern.
+   COLOUR/TYPE: Club-Rot #8e1b2c, Weiß, Schwarz; Barlow Condensed + Inter.
+   LAYOUT: Kopf mit Spieltag + „Du tippst als“, Liste, feste Tab-Leiste unten. */
+:root{color-scheme:light dark;
+ --pitch:#8e1b2c;--pitch2:#a8203a;--hi:light-dark(#a8203a,#ff8597);--gold:#f2c230;
+ --bg:light-dark(#f4efef,#120a0c);--card:light-dark(#ffffff,#1e1215);--ink:light-dark(#1a0f11,#f3eaeb);
+ --mute:light-dark(#6b5c5f,#a8979a);--line:light-dark(#e6dadb,#3a2529);--field:light-dark(#f7ecee,#2b1a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.num,.h{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+header{background:var(--pitch);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 14px;position:sticky;top:0;z-index:5;
+ background-image:repeating-linear-gradient(90deg,transparent 0 48px,rgba(255,255,255,.04) 48px 96px)}
+.top{display:flex;align-items:center;gap:8px;max-width:680px;margin:0 auto}
+.top h1{flex:1;margin:0;font-size:32px;line-height:1.05;letter-spacing:.01em}
+.top small{display:block;font:500 13px Inter,sans-serif;opacity:.75}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+.ib:disabled{opacity:.3}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px;margin:12px auto 0;max-width:680px}
+.seg button{flex:1;height:40px;border:0;border-radius:10px;background:none;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:#fff;color:var(--pitch)}
+.seg .ed{flex:0 0 44px;font-size:18px;opacity:.85}
+main{max-width:680px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 96px)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.when{font-size:13px;color:var(--mute);text-align:center;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr);align-items:center;gap:6px}
+.team{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:14px;font-weight:500;line-height:1.2}
+.team img,.team .ph{width:34px;height:34px;object-fit:contain}
+.team .ph{border-radius:50%;background:var(--field)}
+.tip{display:flex;align-items:center;justify-content:center;gap:4px}
+.tip select{appearance:none;-webkit-appearance:none;width:50px;height:54px;border-radius:12px;border:2px solid var(--line);background:var(--field);
+ color:var(--ink);font:700 30px "Barlow Condensed",sans-serif;text-align:center;text-align-last:center;cursor:pointer}
+.tip select:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.tip select.set{border-color:var(--pitch2)}
+.colon{font:700 26px "Barlow Condensed",sans-serif;color:var(--mute)}
+.board{background:var(--pitch);color:#fff;border-radius:12px;padding:4px 0 2px;text-align:center}
+.board .num{font-size:34px;line-height:1}
+.board small{display:block;font-size:12px;opacity:.8}
+.board.live small{color:#ffd6dc;opacity:1;font-weight:600}
+.tips{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.tips>div{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.tips .who{color:var(--mute)}
+.pill{font:700 13px Inter,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.p4{background:#1f9d55;color:#fff}.p3{background:#2f6fd6;color:#fff}.p2{background:var(--gold);color:#222}.p0{background:var(--line);color:var(--mute)}
+.done{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
+.note{font-size:14px;color:var(--mute);text-align:center;padding:4px 12px 10px}
+.warn{background:#fff3cd;color:#5a4500;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.sum{display:flex;gap:10px}
+.sum>div{flex:1;text-align:center}
+.big{font-size:clamp(48px,16vw,72px);line-height:1}
+.crown{font-size:13px;font-weight:600;color:var(--hi);height:20px}
+h2{font:700 22px "Barlow Condensed",sans-serif;margin:18px 4px 8px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);gap:8px}
+.li:last-child{border-bottom:0}
+.li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+textarea{min-height:90px;font-size:13px}
+.btn{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;background:var(--pitch);color:#fff;font:600 16px Inter,sans-serif;text-align:center;text-decoration:none;line-height:48px;cursor:pointer}
+.btn.alt{background:var(--field);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;height:58px;border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--hi)}
+.seg .as{flex:1;display:flex;align-items:center;padding:0 12px;font-size:16px}
+.seg .as b{margin-left:5px}
+.pick{display:flex;gap:10px}
+.pick button{flex:1;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:700 22px "Barlow Condensed",sans-serif;cursor:pointer}
+.pick button.on{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.code{font-size:40px;text-align:center;letter-spacing:.06em;color:var(--hi);margin:6px 0;user-select:all;-webkit-user-select:all}
+.card p{margin:6px 0 4px}
+.btn:disabled{opacity:.6}
+.spin{text-align:center;color:var(--mute);padding:40px 0}
+@media(max-width:380px){.row{grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr)}.tip select{width:46px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="ib" id="prev" aria-label="Vorheriger Spieltag">‹</button>
+    <h1 class="h" id="title">Tippspiel<small id="sub">2. Bundesliga</small></h1>
+    <button class="ib" id="next" aria-label="Nächster Spieltag">›</button>
+  </div>
+  <div class="seg" id="seg"></div>
+</header>
+<main id="main"><div class="spin">Lade Spielplan …</div></main>
+<nav>
+  <button data-tab="tippen" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Tippen</button>
+  <button data-tab="punkte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Punkte</button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Einstellungen</button>
+</nav>
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const now0 = new Date();
+const season = now0.getMonth() >= 6 ? now0.getFullYear() : now0.getFullYear() - 1;
+const seasonLabel = season + '/' + String(season + 1).slice(2);
+const CACHE = 'tippspiel.matches.' + season;
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Zustand ---------- */
+const DEF = ['Papa', 'Sohn'];
+const oldLocal = store.get('tippspiel.v1');            // Tipps aus der Version ohne Sync
+let state = store.get('tippspiel.shared') || { names: (oldLocal && oldLocal.names) || DEF.slice(), tips: {} };
+let code = store.get('tippspiel.code');                // Spielcode (ohne Bindestriche)
+let me = store.get('tippspiel.me');                    // 0 oder 1
+let matches = [], day = 1, tab = 'tippen', error = '', loading = true;
+let db = null, ref = null, unsub = null, online = 'verbinde …', dirty = false, onboardMsg = '';
+
+const cfg = window.FIREBASE_CONFIG;
+const configured = cfg && cfg.apiKey && !/^HIER/.test(cfg.apiKey);
+if (configured) {
+  try {
+    const app = initializeApp(cfg);
+    try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
+  } catch (e) { db = null; error = 'Firebase konnte nicht gestartet werden: ' + e.message; }
+}
+
+/* ---------- Spielcode ---------- */
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode() {
+  const r = crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(r, x => ABC[x % 32]).join('');
+}
+const pretty = c => c ? c.match(/.{1,4}/g).join('-') : '';
+const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function connect() {
+  if (!db || !code) return;
+  if (unsub) unsub();
+  ref = doc(db, 'spiele', code);
+  unsub = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+    online = snap.metadata.fromCache ? 'offline – wird später übertragen' : (snap.metadata.hasPendingWrites ? 'speichere …' : 'verbunden ✓');
+    if (snap.exists()) {
+      const d = snap.data();
+      state = { names: Array.isArray(d.names) && d.names.length === 2 ? d.names : DEF.slice(), tips: d.tips || {} };
+      store.set('tippspiel.shared', state);
+    }
+    safeRender();
+  }, err => { online = 'Fehler: ' + err.code; safeRender(); });
+}
+async function createGame() {
+  const c = newCode();
+  const tips = (oldLocal && oldLocal.tips) || {};
+  await setDoc(doc(db, 'spiele', c), { names: state.names, tips, created: serverTimestamp() });
+  code = c; store.set('tippspiel.code', c); connect();
+}
+async function joinGame(input) {
+  const c = clean(input);
+  if (c.length !== 12) throw new Error('Der Code hat 12 Zeichen, z. B. K7QF-M2XA-P9TD.');
+  const snap = await getDoc(doc(db, 'spiele', c));
+  if (!snap.exists()) throw new Error('Zu diesem Code gibt es kein Tippspiel.');
+  code = c; store.set('tippspiel.code', c); connect();
+}
+function writeTip(key, t) {
+  state.tips[key] = t; store.set('tippspiel.shared', state);
+  if (ref) updateDoc(ref, { ['tips.' + key]: t }).catch(e => { online = 'Fehler beim Speichern: ' + e.code; safeRender(); });
+}
+function writeNames() {
+  store.set('tippspiel.shared', state);
+  if (ref) updateDoc(ref, { names: state.names }).catch(() => {});
+}
+
+/* ---------- Spiele ---------- */
+const kickoff = m => m.matchDateTimeUTC ? new Date(m.matchDateTimeUTC) : null;
+const mday = m => (m.group && m.group.groupOrderID) || 0;
+const started = m => { const k = kickoff(m); return k ? k <= new Date() : !!m.matchIsFinished; };
+function score(m) {
+  const r = m.matchResults || [];
+  if (!r.length) return null;
+  const f = r.find(x => x.resultTypeID === 2) || r.slice().sort((a, b) => (b.resultOrderID || 0) - (a.resultOrderID || 0))[0];
+  return f && f.pointsTeam1 != null ? { h: f.pointsTeam1, a: f.pointsTeam2 } : null;
+}
+const days = () => [...new Set(matches.map(mday))].filter(d => d > 0).sort((a, b) => a - b);
+const ofDay = d => matches.filter(m => mday(m) === d);
+function currentDay() {
+  const t = Date.now() - 3 * 3600e3;
+  const n = matches.find(m => !m.matchIsFinished && kickoff(m) && kickoff(m).getTime() >= t);
+  return n ? mday(n) : (days().slice(-1)[0] || 1);
+}
+
+/* ---------- Tipps & Punkte ---------- */
+const tkey = (p, id) => 'p' + p + '_' + id;
+const tipOf = (p, m) => state.tips[tkey(p, m.matchID)] || {};
+const complete = t => Number.isInteger(t.h) && Number.isInteger(t.a);
+function calc(t, r) {
+  if (t.h === r.h && t.a === r.a) return 4;
+  const dt = t.h - t.a, dr = r.h - r.a;
+  if (dt === dr) return 3;
+  if (Math.sign(dt) === Math.sign(dr)) return 2;
+  return 0;
+}
+function pts(p, m) {
+  const r = score(m), t = tipOf(p, m);
+  if (!m.matchIsFinished || !r || !complete(t)) return null;
+  return calc(t, r);
+}
+const total = (p, d) => matches.filter(m => d == null || mday(m) === d).reduce((s, m) => s + (pts(p, m) || 0), 0);
+const countP = (p, v) => matches.filter(m => pts(p, m) === v).length;
+
+/* ---------- Spielplan laden ---------- */
+function setMatches(list, keepDay) {
+  matches = list.slice().sort((a, b) => (kickoff(a) || 0) - (kickoff(b) || 0));
+  if (!keepDay) day = currentDay();
+}
+async function refresh() {
+  loading = true;
+  try {
+    const res = await fetch('https://api.openligadb.de/getmatchdata/bl2/' + season, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) throw new Error('leer');
+    setMatches(list, matches.length > 0);
+    store.set(CACHE, list);
+    error = '';
+  } catch (e) {
+    error = matches.length ? 'Offline – zeige gespeicherten Spielplan.' : 'Spielplan konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
+  }
+  loading = false;
+  safeRender();
+}
+
+/* ---------- Darstellung ---------- */
+const fmt = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const opts = v => '<option value=""' + (v == null ? ' selected' : '') + '>–</option>' +
+  Array.from({ length: 10 }, (_, n) => '<option value="' + n + '"' + (v === n ? ' selected' : '') + '>' + n + '</option>').join('');
+const pill = p => p == null ? '' : '<span class="pill p' + p + '">+' + p + '</span>';
+function teamHtml(t) {
+  const img = t.teamIconUrl ? '<img src="' + esc(t.teamIconUrl) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=ph></span>\'">' : '<span class="ph"></span>';
+  return '<div class="team">' + img + '<span>' + esc(t.shortName || t.teamName) + '</span></div>';
+}
+function matchHtml(m) {
+  const k = kickoff(m), go = started(m), r = score(m), t = tipOf(me, m), other = 1 - me;
+  let mid, foot;
+  if (go) {
+    mid = '<div class="board' + (m.matchIsFinished ? '' : ' live') + '"><div class="num">' + (r ? r.h + ':' + r.a : '–:–') +
+      '</div><small>' + (m.matchIsFinished ? 'Endstand' : 'läuft') + '</small></div>';
+    foot = '<div class="tips">' + [0, 1].map(p => {
+      const tp = tipOf(p, m);
+      return '<div><span class="who">' + esc(state.names[p]) + '</span> ' +
+        (complete(tp) ? '<b class="num" style="font-size:18px">' + tp.h + ':' + tp.a + '</b>' : '<i class="who">kein Tipp</i>') + pill(pts(p, m)) + '</div>';
+    }).join('') + '</div>';
+  } else {
+    mid = '<div class="tip">' +
+      '<select data-id="' + m.matchID + '" data-side="h" class="' + (t.h != null ? 'set' : '') + '" aria-label="Tore ' + esc(m.team1.teamName) + '">' + opts(t.h) + '</select>' +
+      '<span class="colon">:</span>' +
+      '<select data-id="' + m.matchID + '" data-side="a" class="' + (t.a != null ? 'set' : '') + '" aria-label="Tore ' + esc(m.team2.teamName) + '">' + opts(t.a) + '</select></div>';
+    foot = '<div class="done">' + esc(state.names[other]) + ': ' + (complete(tipOf(other, m)) ? 'hat getippt ✓' : 'noch nicht getippt') + '</div>';
+  }
+  return '<div class="card"><div class="when">' + (k ? esc(fmt.format(k)) + ' Uhr' : 'Termin offen') + '</div>' +
+    '<div class="row">' + teamHtml(m.team1) + mid + teamHtml(m.team2) + '</div>' + foot + '</div>';
+}
+function viewTippen() {
+  const list = ofDay(day);
+  let h = error ? '<div class="warn">' + esc(error) + '</div>' : '';
+  if (!list.length) return h + '<div class="spin">' + (loading ? 'Lade Spielplan …' : 'Keine Spiele gefunden.') + '</div>';
+  h += '<div class="note">Tippen bis zum Anpfiff. Die Tipps des anderen sieht man ab Anpfiff.</div>';
+  h += list.map(matchHtml).join('');
+  if (list.some(m => m.matchIsFinished)) {
+    h += '<div class="card"><div class="list">' + [0, 1].map(p =>
+      '<div class="li"><span>' + esc(state.names[p]) + ' – ' + day + '. Spieltag</span><b>' + total(p, day) + ' P</b></div>').join('') + '</div></div>';
+  }
+  if (day !== currentDay()) h += '<button class="btn alt" id="today">Zum aktuellen Spieltag</button>';
+  return h;
+}
+function viewPunkte() {
+  const t = [total(0), total(1)];
+  const lead = t[0] === t[1] ? -1 : (t[0] > t[1] ? 0 : 1);
+  let h = '<div class="card sum">' + [0, 1].map(p =>
+    '<div><div class="crown">' + (lead === p ? '♛ führt' : lead === -1 && t[0] > 0 ? 'Gleichstand' : '') + '</div>' +
+    '<div class="h" style="font-size:22px">' + esc(state.names[p]) + '</div><div class="num big">' + t[p] + '</div><div style="font-size:13px;color:var(--mute)">Punkte</div></div>').join('') + '</div>';
+  const rows = [[4, 'Richtiges Ergebnis'], [3, 'Richtige Tordifferenz'], [2, 'Richtiger Sieger'], [0, 'Daneben']];
+  h += '<h2>Statistik</h2><div class="card"><div class="list">' +
+    '<div class="li" style="color:var(--mute);font-size:13px"><span></span><span>' + esc(state.names[0]) + ' : ' + esc(state.names[1]) + '</span></div>' +
+    rows.map(([v, l]) => '<div class="li"><span>' + pill(v) + ' ' + l + '</span><b>' + countP(0, v) + ' : ' + countP(1, v) + '</b></div>').join('') + '</div></div>';
+  const played = days().filter(d => ofDay(d).some(m => m.matchIsFinished)).reverse();
+  h += '<h2>Spieltage</h2><div class="card"><div class="list">' +
+    (played.length ? played.map(d => '<div class="li"><span>' + d + '. Spieltag</span><b>' + total(0, d) + ' : ' + total(1, d) + '</b></div>').join('')
+      : '<div class="li"><span style="color:var(--mute)">Noch keine Spiele beendet.</span></div>') + '</div></div>';
+  return h;
+}
+function viewMehr() {
+  return '<h2>Ich bin</h2><div class="card"><div class="pick">' + [0, 1].map(p =>
+      '<button data-me="' + p + '" class="' + (p === me ? 'on' : '') + '">' + esc(state.names[p]) + '</button>').join('') + '</div></div>' +
+    '<h2>Namen</h2><div class="card"><div style="font-size:15px">Gelten auf beiden Handys.</div>' +
+    '<label for="n0">Spieler 1</label><input type="text" id="n0" value="' + esc(state.names[0]) + '" maxlength="16">' +
+    '<label for="n1">Spieler 2</label><input type="text" id="n1" value="' + esc(state.names[1]) + '" maxlength="16"></div>' +
+    '<h2>Spielcode</h2><div class="card"><div class="code num">' + esc(pretty(code)) + '</div>' +
+    '<div class="note">Mit diesem Code macht das zweite Handy mit. Status: ' + esc(online) + '</div>' +
+    '<button class="btn" id="copycode">Code kopieren</button><div class="note" id="msg"></div></div>' +
+    '<h2>Erinnerung freitags 12:00</h2><div class="card"><div style="font-size:15px">Tippe auf den Knopf und dann auf „Hinzufügen“. Dein Kalender erinnert dich ab dann jeden Freitag um 12:00.</div>' +
+    '<a class="btn" href="erinnerung.ics">Erinnerung in den Kalender</a></div>' +
+    '<h2>Punkteregeln</h2><div class="card"><div class="list">' +
+    '<div class="li"><span>Richtiges Ergebnis</span><b>4 Punkte</b></div><div class="li"><span>Richtige Tordifferenz</span><b>3 Punkte</b></div><div class="li"><span>Richtiger Sieger</span><b>2 Punkte</b></div></div></div>' +
+    '<div class="note">Saison ' + seasonLabel + ' · ' + matches.length + ' Spiele geladen<br>Daten: <a href="https://www.openligadb.de" style="color:inherit">OpenLigaDB</a></div>' +
+    '<button class="btn alt" id="reload">Spielplan aktualisieren</button>' +
+    '<button class="btn alt" id="leave">Anderes Tippspiel öffnen</button>';
+}
+function viewStart() {
+  if (!configured) return '<div class="card"><h2 style="margin-top:0">Fast geschafft</h2><p>Die Datei <b>config.js</b> enthält noch keine Firebase-Daten. ' +
+    'Bitte trage sie wie in der Anleitung (Schritt 3) beschrieben ein.</p></div>';
+  if (!db) return '<div class="warn">' + esc(error) + '</div>';
+  if (!code) return '<div class="card"><h2 style="margin-top:0">Willkommen beim Tippspiel</h2>' +
+    '<p>Einer startet das Tippspiel und schickt den Code an den anderen.</p>' +
+    '<button class="btn" id="create">Neues Tippspiel starten</button></div>' +
+    '<div class="card"><h2 style="margin-top:0">Ich habe einen Code</h2>' +
+    '<label for="joincode">Spielcode</label><input type="text" id="joincode" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">' +
+    '<button class="btn" id="join">Mitspielen</button></div>' +
+    (onboardMsg ? '<div class="warn">' + esc(onboardMsg) + '</div>' : '');
+  return '<div class="card"><h2 style="margin-top:0">Wer bist du?</h2><p>Das wird nur auf diesem Handy gespeichert.</p><div class="pick">' +
+    [0, 1].map(p => '<button data-me="' + p + '">' + esc(state.names[p]) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><div style="font-size:15px">Spielcode für das andere Handy:</div><div class="code num">' + esc(pretty(code)) + '</div>' +
+    '<button class="btn alt" id="copycode">Code kopieren</button><div class="note" id="msg"></div></div>';
+}
+function render() {
+  dirty = false;
+  const ready = configured && db && code && (me === 0 || me === 1);
+  const view = ready ? tab : 'start';
+  const ds = days();
+  $('title').innerHTML = view === 'tippen' ? day + '. Spieltag<small>2. Bundesliga · ' + seasonLabel + '</small>'
+    : view === 'punkte' ? 'Saisonwertung<small>2. Bundesliga · ' + seasonLabel + '</small>'
+    : view === 'mehr' ? 'Einstellungen<small>Tippspiel</small>' : 'Tippspiel<small>2. Bundesliga · ' + seasonLabel + '</small>';
+  $('prev').style.visibility = $('next').style.visibility = view === 'tippen' ? 'visible' : 'hidden';
+  $('prev').disabled = !ds.length || day <= ds[0];
+  $('next').disabled = !ds.length || day >= ds[ds.length - 1];
+  $('seg').style.display = view === 'tippen' ? 'flex' : 'none';
+  if (ready) $('seg').innerHTML = '<span class="as">Du tippst als <b>' + esc(state.names[me]) + '</b></span><button class="ed" data-edit="1" aria-label="Einstellungen">✎</button>';
+  document.querySelector('nav').style.display = ready ? 'flex' : 'none';
+  $('main').innerHTML = view === 'tippen' ? viewTippen() : view === 'punkte' ? viewPunkte() : view === 'mehr' ? viewMehr() : viewStart();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+/* Nicht neu zeichnen, während jemand gerade tippt oder ein Auswahlrad offen ist */
+function safeRender() {
+  const a = document.activeElement;
+  if (a && $('main').contains(a) && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)) { dirty = true; return; }
+  render();
+}
+$('main').addEventListener('focusout', () => setTimeout(() => { if (dirty) safeRender(); }, 50));
+
+/* ---------- Bedienung ---------- */
+$('prev').onclick = () => { day--; render(); scrollTo(0, 0); };
+$('next').onclick = () => { day++; render(); scrollTo(0, 0); };
+$('seg').onclick = e => { if (e.target.closest('[data-edit]')) { tab = 'mehr'; render(); scrollTo(0, 0); } };
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab; render(); scrollTo(0, 0); };
+$('main').addEventListener('change', e => {
+  const s = e.target;
+  if (s.tagName === 'SELECT') {
+    const m = matches.find(x => x.matchID === +s.dataset.id);
+    if (!m || started(m)) { render(); return; }
+    const k = tkey(me, m.matchID), t = Object.assign({ h: null, a: null }, state.tips[k]);
+    t[s.dataset.side] = s.value === '' ? null : +s.value;
+    writeTip(k, t); s.blur(); render();
+  }
+  if (s.id === 'n0' || s.id === 'n1') {
+    state.names[+s.id[1]] = s.value.trim() || DEF[+s.id[1]]; writeNames();
+  }
+});
+$('main').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const msg = $('msg');
+  if (b.dataset.me) { me = +b.dataset.me; store.set('tippspiel.me', me); tab = tab || 'tippen'; render(); return; }
+  if (b.id === 'today') { day = currentDay(); render(); scrollTo(0, 0); }
+  if (b.id === 'reload') { b.textContent = 'Lade …'; await refresh(); }
+  if (b.id === 'create') {
+    b.disabled = true; b.textContent = 'Lege an …';
+    try { await createGame(); onboardMsg = ''; } catch (err) { onboardMsg = 'Anlegen fehlgeschlagen (' + (err.code || err.message) + '). Sind die Firestore-Regeln veröffentlicht?'; }
+    render();
+  }
+  if (b.id === 'join') {
+    b.disabled = true; b.textContent = 'Suche …';
+    try { await joinGame($('joincode').value); onboardMsg = ''; } catch (err) { onboardMsg = err.code ? 'Verbindung fehlgeschlagen (' + err.code + ').' : err.message; }
+    render();
+  }
+  if (b.id === 'copycode') {
+    try { await navigator.clipboard.writeText(pretty(code)); msg.textContent = 'Kopiert ✓ – jetzt per Nachricht schicken.'; }
+    catch (err) { msg.textContent = 'Bitte den Code oben abschreiben.'; }
+  }
+  if (b.id === 'leave') {
+    if (b.dataset.sure) {
+      if (unsub) unsub(); unsub = null; ref = null; code = null; me = null;
+      store.del('tippspiel.code'); store.del('tippspiel.me'); store.del('tippspiel.shared');
+      state = { names: DEF.slice(), tips: {} }; tab = 'tippen'; render();
+    } else { b.dataset.sure = '1'; b.textContent = 'Wirklich? Noch einmal tippen (Code vorher notieren!)'; }
+  }
+});
+
+const cached = store.get(CACHE);
+if (Array.isArray(cached) && cached.length) { setMatches(cached, false); loading = false; }
+connect();
+render();
+refresh();
+setInterval(() => { if (tab === 'tippen') refresh(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>
