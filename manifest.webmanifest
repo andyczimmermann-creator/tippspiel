@@ -1,6 +1,6 @@
 {
-  "name": "Tippspiel 2. Bundesliga",
-  "short_name": "Tippspiel",
+  "name": "Vater & Sohn Tippspiel",
+  "short_name": "Vater & Sohn",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#8e1b2c",

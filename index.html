@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tippspiel</title>
-<meta name="description" content="Tippspiel für die 2. Bundesliga – Papa gegen Sohn">
+<title>Vater &amp; Sohn Tippspiel</title>
+<meta name="description" content="Vater &amp; Sohn Tippspiel für die 2. Bundesliga">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tippspiel">
+<meta name="apple-mobile-web-app-title" content="Vater &amp; Sohn Tippspiel">
 <meta name="theme-color" content="#8e1b2c">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
@@ -100,7 +100,7 @@ nav button.on{color:var(--hi)}
 <header>
   <div class="top">
     <button class="ib" id="prev" aria-label="Vorheriger Spieltag">‹</button>
-    <h1 class="h" id="title">Tippspiel<small id="sub">2. Bundesliga</small></h1>
+    <h1 class="h" id="title">Vater &amp; Sohn Tippspiel<small id="sub">2. Bundesliga</small></h1>
     <button class="ib" id="next" aria-label="Nächster Spieltag">›</button>
   </div>
   <div class="seg" id="seg"></div>
@@ -332,7 +332,7 @@ function viewStart() {
   if (!configured) return '<div class="card"><h2 style="margin-top:0">Fast geschafft</h2><p>Die Datei <b>config.js</b> enthält noch keine Firebase-Daten. ' +
     'Bitte trage sie wie in der Anleitung (Schritt 3) beschrieben ein.</p></div>';
   if (!db) return '<div class="warn">' + esc(error) + '</div>';
-  if (!code) return '<div class="card"><h2 style="margin-top:0">Willkommen beim Tippspiel</h2>' +
+  if (!code) return '<div class="card"><h2 style="margin-top:0">Willkommen beim Vater &amp; Sohn Tippspiel</h2>' +
     '<p>Einer startet das Tippspiel und schickt den Code an den anderen.</p>' +
     '<button class="btn" id="create">Neues Tippspiel starten</button></div>' +
     '<div class="card"><h2 style="margin-top:0">Ich habe einen Code</h2>' +
@@ -351,7 +351,7 @@ function render() {
   const ds = days();
   $('title').innerHTML = view === 'tippen' ? day + '. Spieltag<small>2. Bundesliga · ' + seasonLabel + '</small>'
     : view === 'punkte' ? 'Saisonwertung<small>2. Bundesliga · ' + seasonLabel + '</small>'
-    : view === 'mehr' ? 'Einstellungen<small>Tippspiel</small>' : 'Tippspiel<small>2. Bundesliga · ' + seasonLabel + '</small>';
+    : view === 'mehr' ? 'Einstellungen<small>Vater &amp; Sohn Tippspiel</small>' : 'Vater &amp; Sohn Tippspiel<small>2. Bundesliga · ' + seasonLabel + '</small>';
   $('prev').style.visibility = $('next').style.visibility = view === 'tippen' ? 'visible' : 'hidden';
   $('prev').disabled = !ds.length || day <= ds[0];
   $('next').disabled = !ds.length || day >= ds[ds.length - 1];
